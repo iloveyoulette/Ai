@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI ni Drel</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+        body { background:#f0f8ff; min-height:100vh; padding:15px; text-align:center; }
+        h1 { color:#2c3e50; font-size:2.2em; margin-bottom:25px; }
+
+        .top-bar { display:flex; gap:15px; justify-content:center; margin-bottom:20px; }
+        .btn { padding:12px 25px; font-size:1.15em; border:none; border-radius:12px; color:white; font-weight:bold; cursor:pointer; transition:0.1s; }
+        .btn:active { transform:scale(0.95); }
+        .back { background:#e74c3c; }
+        .next-q { background:#20B2AA; }
+
+        .menu { display:flex; flex-wrap:wrap; gap:15px; justify-content:center; margin-bottom:25px; }
+        .btn-add { background:#2ecc71; padding:18px 30px; font-size:1.3em; }
+        .btn-minus { background:#f39c12; padding:18px 30px; font-size:1.3em; }
+        .btn-mult { background:#9b59b6; padding:18px 30px; font-size:1.3em; }
+        .btn-div { background:#8e44ad; padding:18px 30px; font-size:1.3em; }
+
+        .q-box { background:white; padding:35px; margin:20px auto; max-width:380px; border-radius:18px; font-size:3.2em; font-weight:bold; box-shadow:0 5px 12px rgba(0,0,0,0.15); }
+        .input-area { margin-top:25px; }
+        #answer { padding:15px; font-size:1.6em; width:180px; text-align:center; border:2px solid #bdc3c7; border-radius:10px; margin-right:12px; }
+        #checkBtn { padding:15px 30px; font-size:1.4em; background:#27ae60; color:white; border:none; border-radius:10px; cursor:pointer; }
+        .result { margin-top:25px; font-size:2.2em; font-weight:bold; }
+        .ok { color:#27ae60; }
+        .no { color:#e74c3c; }
+
+        #screen2 { display:none; }
+    </style>
+</head>
+<body>
+
+<h1>🤖 AI ni Drel</h1>
+
+<div id="mainMenu">
+    <div class="menu">
+        <button class="btn-add" onclick="showMath('add')">➕ ADD</button>
+        <button class="btn-minus" onclick="showMath('minus')">➖ MINUS</button>
+        <button class="btn-mult" onclick="showMath('mult')">✖️ MULTIPLY</button>
+        <button class="btn-div" onclick="showMath('div')">➗ DIVIDE</button>
+    </div>
+</div>
+
+<div id="screen2">
+    <div class="top-bar">
+        <button class="btn back" onclick="goBack()">⬅️ BACK</button>
+        <button class="btn next-q" onclick="newQuestion()">➡️ NEXT QUESTION</button>
+    </div>
+    <div id="content"></div>
+</div>
+
+<script>
+let mode = "";
+let correctAnswer = 0;
+
+function playVoice(text){
+    speechSynthesis.cancel();
+    let voice = new SpeechSynthesisUtterance(text);
+    voice.rate = 0.8;
+    voice.volume = 1;
+    speechSynthesis.speak(voice);
+}
+
+function goBack(){
+    document.getElementById('mainMenu').style.display='block';
+    document.getElementById('screen2').style.display='none';
+    document.getElementById('content').innerHTML="";
+}
+
+function showMath(type){
+    goBack();
+    mode = type;
+    document.getElementById('mainMenu').style.display='none';
+    document.getElementById('screen2').style.display='block';
+    newQuestion();
+}
+
+function newQuestion(){
+    let a,b,q;
+    if(mode==='add'){
+        a = Math.floor(Math.random()*500)+1;
+        b = Math.floor(Math.random()*500)+1;
+        correctAnswer = a+b;
+        q = `${a} + ${b} = ?`;
+    } else if(mode==='minus'){
+        a = Math.floor(Math.random()*500)+2;
+        b = Math.floor(Math.random()*a)+1;
+        correctAnswer = a-b;
+        q = `${a} - ${b} = ?`;
+    } else if(mode==='mult'){
+        a = Math.floor(Math.random()*12)+1;
+        b = Math.floor(Math.random()*12)+1;
+        correctAnswer = a*b;
+        q = `${a} × ${b} = ?`;
+    } else if(mode==='div'){
+        b = Math.floor(Math.random()*500)+1;
+        correctAnswer = Math.floor(Math.random()*(500/b))+1;
+        a = b * correctAnswer;
+        q = `${a} ÷ ${b} = ?`;
+    }
+
+    document.getElementById('content').innerHTML = `
+        <div class="q-box">${q}</div>
+        <div class="input-area">
+            <input type="number" id="answer" placeholder="Type answer">
+            <button id="checkBtn" onclick="checkAnswer()">CHECK</button>
+        </div>
+        <div class="result" id="res"></div>
+    `;
+}
+
+function checkAnswer(){
+    let typed = parseInt(document.getElementById('answer').value);
+    let res = document.getElementById('res');
+    
+    if(typed === correctAnswer){
+        res.innerHTML = "✅ WOW, GALING MO BOI!";
+        res.className = "result ok";
+        playVoice("Wow, galing mo boi!");
+    } else {
+        res.innerHTML = "❌ HAHAHAHA, MALI, PARANG DI NAG GRADE 2!";
+        res.className = "result no";
+        playVoice("Hahahaha, mali, parang di nag grade two!");
+    }
+}
+</script>
+</body>
+</html>
